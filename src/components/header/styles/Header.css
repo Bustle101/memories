@@ -1,0 +1,132 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #ffffff;
+}
+
+.header-container {
+  max-width: 1050px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+  align-items: center;
+
+  background-color: #d9d9d9;
+}
+
+/* Логотип */
+
+.header-logo {
+  justify-self: start;
+
+  font-size: 20px;
+  font-weight: 500;
+  color: #222222;
+  text-decoration: none;
+}
+
+/* Навигационный путь */
+
+.header-breadcrumbs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  min-width: 0;
+  gap: 6px;
+
+  font-size: 16px;
+  color: #222222;
+  white-space: nowrap;
+}
+
+.header-navigation {
+  flex-shrink: 0;
+
+  color: #222222;
+  text-decoration: none;
+}
+
+.header-navigation:hover {
+  text-decoration: underline;
+}
+
+/* Разделитель */
+
+.header-separator {
+  flex-shrink: 0;
+}
+
+/* Год альбома */
+
+.header-year {
+  flex-shrink: 0;
+}
+
+/* Название альбома */
+
+.header-album-title {
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Профиль */
+
+.header-profile {
+  justify-self: end;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 50%;
+  background-color: #ffffff;
+
+  overflow: hidden;
+}
+
+.header-profile:hover {
+  background-color: #eeeeee;
+}
+
+.header-profile-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+/* Адаптивность */
+
+@media (max-width: 640px) {
+  .header-container {
+    padding: 0 12px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .header-logo {
+    font-size: 16px;
+  }
+
+  .header-breadcrumbs {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .header-profile {
+    width: 36px;
+    height: 36px;
+  }
+}

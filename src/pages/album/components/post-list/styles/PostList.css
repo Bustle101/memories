@@ -1,0 +1,33 @@
+.post-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* Сообщения */
+
+.post-list-message {
+  margin: 0;
+
+  color: #888888;
+  font-size: 14px;
+  text-align: center;
+}
+
+.post-list-error {
+  margin: 0;
+
+  color: #d32f2f;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Страница, на которой находится результат поиска */
+
+.post-list-page {
+  margin: 0 0 8px;
+  color: #666666;
+  font-size: 13px;
+}

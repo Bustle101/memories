@@ -1,0 +1,100 @@
+.media-preview {
+  width: 100%;
+  max-width: 200px;
+  min-width: 0;
+}
+
+/* Контейнер фотографии или видео */
+
+.media-preview-container {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 150px;
+
+  overflow: hidden;
+  background-color: #eeeeee;
+}
+
+/* Фотография или видео */
+
+.media-preview-content {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+/* Кнопка удаления */
+
+.media-preview-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 20px;
+  height: 20px;
+  padding: 0;
+
+  border: none;
+  border-radius: 2px;
+
+  background-color: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+
+  font-size: 20px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.media-preview-remove:hover {
+  background-color: #222222;
+}
+
+/* Подпись */
+
+.media-preview-caption {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 6px 4px;
+
+  border: none;
+  outline: none;
+
+  background-color: transparent;
+  color: #222222;
+
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.media-preview-caption::placeholder {
+  color: #555555;
+}
+
+.media-preview-caption:focus {
+  background-color: #f5f5f5;
+}
+
+.media-preview-remove:focus-visible,
+.media-preview-caption:focus-visible {
+  outline: 1px solid #888888;
+  outline-offset: 2px;
+}

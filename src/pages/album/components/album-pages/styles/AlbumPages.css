@@ -1,0 +1,156 @@
+.album-pages {
+  padding: 12px 8px;
+}
+
+/* Заголовок */
+
+.album-pages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 8px;
+  padding: 0 4px;
+  margin-bottom: 16px;
+}
+
+.album-pages-title {
+  margin: 0;
+
+  color: #222222;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* Кнопка добавления */
+
+.album-pages-add-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 3px;
+
+  background-color: #d9d9d9;
+  color: #222222;
+
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.album-pages-add-button:hover {
+  background-color: #bfbfbf;
+}
+
+/* Список страниц */
+
+.album-pages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Строка страницы */
+
+.album-pages-row {
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+  border-radius: 3px;
+
+  transition: background-color 0.2s ease;
+}
+
+.album-pages-row:hover {
+  background-color: #eeeeee;
+}
+
+/* Активная страница */
+
+.album-pages-row--active,
+.album-pages-row--active:hover {
+  background-color: #d9d9d9;
+}
+
+/* Название страницы */
+
+.album-pages-item {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+
+  border: none;
+  background-color: transparent;
+  color: #222222;
+
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: break-word;
+
+  cursor: pointer;
+}
+
+/* Кнопка удаления */
+
+.album-pages-delete-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-right: 4px;
+  padding: 3px;
+
+  border: none;
+  border-radius: 3px;
+  background-color: transparent;
+  color: #222222;
+
+  opacity: 0;
+  pointer-events: none;
+
+  cursor: pointer;
+
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* Появление крестика при наведении */
+
+.album-pages-row:hover .album-pages-delete-button,
+.album-pages-row:focus-within .album-pages-delete-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.album-pages-delete-button:hover {
+  background-color: #bfbfbf;
+}
+
+/* Управление клавиатурой */
+
+.album-pages-item:focus-visible,
+.album-pages-add-button:focus-visible,
+.album-pages-delete-button:focus-visible {
+  outline: 1px solid #888888;
+  outline-offset: 2px;
+}
+
+/* Сенсорные экраны */
+
+@media (hover: none) {
+  .album-pages-delete-button {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

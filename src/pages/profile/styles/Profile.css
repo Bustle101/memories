@@ -1,0 +1,233 @@
+/* Страница профиля */
+
+.profile-page {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+}
+
+.profile-title {
+  margin: 0 0 40px;
+
+  text-align: center;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+/* Основной контейнер */
+
+.profile-container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 50px;
+
+  border: 1px solid #cfcfcf;
+  background-color: #ffffff;
+}
+
+.profile-main {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 60px;
+}
+
+/* Фотография профиля */
+
+.profile-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 200px;
+  height: 200px;
+
+  border-radius: 50%;
+  background-color: #d9d9d9;
+  color: #888888;
+
+  overflow: hidden;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo-button {
+  padding: 4px;
+
+  border: none;
+  background: none;
+  color: #222222;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.profile-photo-button:hover {
+  text-decoration: underline;
+}
+
+/* Информация о пользователе */
+
+.profile-information {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  width: 100%;
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid #cfcfcf;
+}
+
+.profile-label {
+  font-size: 14px;
+  color: #777777;
+}
+
+.profile-value {
+  font-size: 20px;
+  color: #222222;
+  overflow-wrap: anywhere;
+}
+
+/* Кнопки */
+
+.profile-button {
+  padding: 10px 24px;
+
+  border: none;
+  border-radius: 6px;
+  background-color: #d9d9d9;
+  color: #222222;
+
+  font-size: 16px;
+  cursor: pointer;
+
+  transition: background-color 0.2s ease;
+}
+
+.profile-button:not(:disabled):hover {
+  background-color: #cfcfcf;
+}
+
+.profile-button:disabled {
+  background-color: #eeeeee;
+  color: #aaaaaa;
+  cursor: not-allowed;
+}
+
+/* Форма смены пароля */
+
+.profile-password-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+
+  max-width: 400px;
+
+  margin-top: 40px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 30px;
+
+  border-top: 1px solid #cfcfcf;
+}
+
+.profile-password-title {
+  margin: 0 0 8px;
+
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.profile-password-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  width: 100%;
+  font-size: 14px;
+}
+
+.profile-password-field input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+  background-color: #ffffff;
+
+  font-size: 16px;
+  outline: none;
+}
+
+.profile-password-field input:focus {
+  border-color: #777777;
+}
+
+.profile-password-field input[aria-invalid="true"] {
+  border-color: #d32f2f;
+}
+
+/* Сообщения и ошибки */
+
+.profile-error {
+  margin: 0;
+
+  color: #d32f2f;
+  font-size: 13px;
+}
+
+.profile-hint {
+  margin: 0;
+
+  color: #777777;
+  font-size: 13px;
+}
+
+/* Адаптивность */
+
+@media (max-width: 640px) {
+  .profile-page {
+    padding: 30px 16px;
+  }
+
+  .profile-container {
+    padding: 30px 24px;
+  }
+
+  .profile-main {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .profile-avatar {
+    width: 160px;
+    height: 160px;
+  }
+
+  .profile-information {
+    gap: 20px;
+  }
+}

@@ -1,0 +1,336 @@
+/* Фон модального окна */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  padding: 20px;
+  overflow-y: auto;
+
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Модальное окно */
+
+.modal-window {
+  position: relative;
+
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+
+  border: 1px solid #777777;
+  background-color: #ffffff;
+}
+
+/* Кнопка закрытия */
+
+.modal-close-button {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+
+  padding: 0;
+
+  border: none;
+  background: none;
+  color: #222222;
+
+  font-size: 42px;
+  line-height: 1;
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.modal-close-button:hover {
+  color: #888888;
+}
+
+/* Содержимое модального окна */
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-height: 650px;
+  padding: 140px 80px 30px;
+}
+
+/* Название альбома */
+
+.modal-title-input {
+  width: 100%;
+  height: 160px;
+  flex-shrink: 0;
+
+  padding: 0;
+  border: none;
+  outline: none;
+
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: break-word;
+
+  background: transparent;
+  color: #000000;
+
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+.modal-title-input::placeholder {
+  color: #000000;
+}
+
+/* Название в две строки */
+
+.modal-title-input--two-lines {
+  font-size: 46px;
+}
+
+/* Название в три строки */
+
+.modal-title-input--three-lines {
+  font-size: 44px;
+}
+
+/* Некорректное название */
+
+.modal-title-input[aria-invalid="true"] {
+  color: #d32f2f;
+}
+
+/* Блок выбора года и месяцев */
+
+.modal-fields {
+  margin-top: auto;
+  padding-top: 40px;
+}
+
+.modal-field-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.modal-field-row:last-child {
+  margin-bottom: 0;
+}
+
+.modal-field-row--months {
+  align-items: center;
+}
+
+/* Подписи полей */
+
+.modal-label {
+  width: 100px;
+  flex-shrink: 0;
+
+  color: #222222;
+  font-size: 18px;
+}
+
+/* Общие стили выпадающих списков */
+
+.modal-select {
+  min-width: 120px;
+  padding: 4px 2px;
+
+  border: none;
+  border-bottom: 1px solid #444444;
+  outline: none;
+
+  background-color: transparent;
+  color: #222222;
+
+  font-size: 18px;
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Переключатель Месяц / Месяцы */
+
+.modal-select--mode {
+  width: 100px;
+  min-width: 100px;
+  flex-shrink: 0;
+
+  padding: 4px 0;
+  border: none;
+}
+
+/* Выбор года */
+
+.modal-select--year {
+  width: 120px;
+}
+
+/* Выбор месяца */
+
+.modal-select--month {
+  width: 160px;
+  min-width: 160px;
+}
+
+/* Диапазон месяцев */
+
+.modal-months-range {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+/* Тире между месяцами */
+
+.modal-dash {
+  font-size: 20px;
+  color: #222222;
+}
+
+/* Заблокированный список */
+
+.modal-select:disabled {
+  color: #aaaaaa;
+  border-bottom-color: #cccccc;
+  cursor: not-allowed;
+}
+
+/* Некорректный конечный месяц */
+
+.modal-select--invalid {
+  color: #d32f2f;
+  border-bottom-color: #d32f2f;
+}
+
+/* Доступные варианты списка */
+
+.modal-select option {
+  color: #222222;
+  background-color: #ffffff;
+}
+
+/* Заблокированные варианты списка */
+
+.modal-select option:disabled {
+  color: #aaaaaa;
+}
+
+/* Фокус при управлении клавиатурой */
+
+.modal-select:focus-visible,
+.modal-title-input:focus-visible,
+.modal-close-button:focus-visible,
+.modal-create-button:focus-visible {
+  outline: 1px solid #888888;
+  outline-offset: 3px;
+}
+
+/* Нижний блок с кнопкой */
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  margin-top: 30px;
+}
+
+/* Кнопка создания и сохранения */
+
+.modal-create-button {
+  padding: 6px 0;
+
+  border: none;
+  background: none;
+  color: #222222;
+
+  font-size: 20px;
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+/* Активная кнопка */
+
+.modal-create-button:not(:disabled):hover {
+  color: #666666;
+  text-decoration: underline;
+}
+
+/* Неактивная кнопка */
+
+.modal-create-button:disabled {
+  color: #aaaaaa;
+  cursor: not-allowed;
+}
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-content {
+    min-height: 480px;
+    padding: 90px 24px 24px;
+  }
+
+  .modal-title-input {
+    height: 120px;
+    font-size: 34px;
+  }
+
+  .modal-title-input--two-lines {
+    font-size: 32px;
+  }
+
+  .modal-title-input--three-lines {
+    font-size: 30px;
+  }
+
+  .modal-fields {
+    padding-top: 30px;
+  }
+
+  .modal-label {
+    width: 100px;
+  }
+
+  .modal-field-row {
+    gap: 10px;
+  }
+
+  .modal-select {
+    font-size: 16px;
+  }
+
+  .modal-select--month {
+    width: 130px;
+    min-width: 130px;
+  }
+
+  .modal-months-range {
+    gap: 8px;
+  }
+
+  .modal-actions {
+    margin-top: 24px;
+  }
+}

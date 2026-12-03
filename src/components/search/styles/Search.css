@@ -1,0 +1,98 @@
+.search {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.search-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 44px 0 18px;
+
+  border: none;
+  border-radius: 24px;
+  background-color: #d9d9d9;
+  color: #222222;
+
+  font-size: 14px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #333333;
+}
+
+.search-input:focus {
+  outline: 1px solid #999999;
+}
+
+.search-input:disabled {
+  background-color: #eeeeee;
+  cursor: not-allowed;
+}
+
+.search-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.search-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search-semantic-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #222222;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.search-semantic-button:hover {
+  background-color: #eeeeee;
+}
+
+.search-semantic-button[aria-pressed='true'] {
+  background-color: #d9d9d9;
+  border-color: #999999;
+}
+
+.search-semantic-button:focus-visible {
+  outline: 1px solid #777777;
+  outline-offset: 3px;
+}
+
+.search-message {
+  margin: 12px 0 0;
+  color: #666666;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 540px) {
+  .search-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

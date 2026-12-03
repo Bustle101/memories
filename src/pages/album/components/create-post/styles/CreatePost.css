@@ -1,0 +1,310 @@
+.create-post {
+  width: 100%;
+  padding: 14px;
+
+  border: 1px solid #777777;
+  background-color: #ffffff;
+}
+
+/* Основное содержимое */
+
+.create-post-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* Кнопки добавления */
+
+.create-post-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 5px;
+
+  border: none;
+  border-radius: 3px;
+
+  background-color: #d9d9d9;
+  color: #222222;
+
+  cursor: pointer;
+
+  transition: background-color 0.2s ease;
+}
+
+.create-post-button:not(:disabled):hover {
+  background-color: #bfbfbf;
+}
+
+.create-post-button:disabled {
+  color: #aaaaaa;
+  cursor: not-allowed;
+}
+
+/* Текст воспоминания */
+
+.create-post-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px 0;
+
+  border: none;
+  outline: none;
+
+  background-color: transparent;
+  color: #222222;
+
+  font-size: 15px;
+  line-height: 1.5;
+
+  resize: none;
+  overflow-wrap: break-word;
+
+  field-sizing: content;
+}
+
+.create-post-input::placeholder {
+  color: #555555;
+}
+
+/* Нижняя часть */
+
+.create-post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Сообщение о сохранении */
+
+.create-post-message {
+  color: #666666;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Дата */
+
+.create-post-date {
+  flex-shrink: 0;
+  padding: 0;
+
+  border: none;
+  background-color: transparent;
+  color: #222222;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.create-post-date:hover {
+  text-decoration: underline;
+}
+
+/* Редактирование даты */
+
+.create-post-date-picker {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.create-post-date-picker select {
+  padding: 4px 2px;
+
+  border: none;
+  border-bottom: 1px solid #777777;
+
+  background-color: #ffffff;
+  color: #222222;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.create-post-date-done {
+  padding: 6px 12px;
+
+  border: none;
+  border-radius: 3px;
+
+  background-color: #d9d9d9;
+  color: #222222;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.create-post-date-done:hover {
+  background-color: #bfbfbf;
+}
+
+/* Блок прикреплённых файлов */
+
+.create-post-attachments {
+  margin-top: 12px;
+  padding-top: 12px;
+
+  border-top: 1px solid #cfcfcf;
+}
+
+/* Сетка фотографий и видео */
+
+.create-post-files {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 200px));
+  justify-content: center;
+  align-items: start;
+
+  gap: 16px;
+}
+
+/* Количество вложений */
+
+.create-post-files-counter {
+  margin-top: 8px;
+
+  color: #888888;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Адаптивность */
+
+@media (max-width: 768px) {
+  .create-post-files {
+    grid-template-columns: repeat(2, minmax(0, 200px));
+    gap: 12px;
+  }
+}
+/* Управление клавиатурой */
+
+.create-post button:focus-visible,
+.create-post select:focus-visible,
+.create-post textarea:focus-visible {
+  outline: 1px solid #888888;
+  outline-offset: 3px;
+}
+
+/* Информация в нижней части формы */
+
+.create-post-footer-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  min-width: 0;
+  gap: 12px;
+}
+
+/* Счётчик символов */
+
+.create-post-counter {
+  flex-shrink: 0;
+
+  color: #888888;
+  font-size: 12px;
+}
+
+/* Достигнуто ограничение */
+
+.create-post-counter--limit {
+  color: #d32f2f;
+}
+
+
+/* Управление редактированием */
+
+.create-post-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  margin-top: 16px;
+  padding-top: 12px;
+
+  border-top: 1px solid #cfcfcf;
+}
+
+/* Крестик отмены редактирования */
+
+.create-post-cancel-button {
+  background-color: transparent;
+}
+
+.create-post-cancel-button:not(:disabled):hover {
+  background-color: #eeeeee;
+}
+
+/* Кнопка сохранения */
+
+.create-post-save-button {
+  padding: 8px 20px;
+
+  border: none;
+  border-radius: 3px;
+
+  background-color: #d9d9d9;
+  color: #222222;
+
+  font-size: 14px;
+  cursor: pointer;
+
+  transition: background-color 0.2s ease;
+}
+
+.create-post-save-button:not(:disabled):hover {
+  background-color: #bfbfbf;
+}
+
+.create-post-save-button:disabled {
+  color: #aaaaaa;
+  cursor: not-allowed;
+}
+
+@media (max-width: 540px) {
+    .create-post {
+    padding: 10px;
+    }
+
+    .create-post-main {
+    gap: 8px;
+    }
+
+    .create-post-button {
+    width: 28px;
+    height: 28px;
+    }
+
+    .create-post-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 54px;
+        padding: 7px 0;
+
+        border: none;
+        outline: none;
+
+        background-color: transparent;
+        color: #222222;
+
+        font-size: 15px;
+        line-height: 1.5;
+
+        resize: none;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+}
