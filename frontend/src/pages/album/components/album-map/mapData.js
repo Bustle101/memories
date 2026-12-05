@@ -1,4 +1,4 @@
-// Данные карты одной страницы. Старые страницы могут не иметь mapData.
+
 export const EMPTY_MAP = {
   places: [],
   route: [],
@@ -28,7 +28,7 @@ export function appendRoutePoint(data, placeId) {
   return { ...data, route: [...data.route, placeId] }
 }
 
-// Обновление только одной карты без изменения других страниц и альбомов.
+
 export function updatePageMap(albums, albumId, pageId, update) {
   return albums.map((album) => album.id !== albumId ? album : {
     ...album,
