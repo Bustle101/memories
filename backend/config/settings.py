@@ -42,6 +42,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'users',
+    'albums',
+    'maps',
+    'posts'
 ]
 
 # Промежуточные модули обработки данных
@@ -76,7 +79,7 @@ TEMPLATES = [
 ]
 
 # Путь к WSGI
-# WSGI (Web Server Gateway Interface) — это стандарт взаимодействия между веб-сервером и Python-приложением.
+
 WSGI_APPLICATION = 'config.wsgi.application'
 
 

@@ -4,6 +4,7 @@ import os
 import sys
 
 
+# точка входа для выполнения административных команд Django через терминал
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
