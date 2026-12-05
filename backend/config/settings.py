@@ -28,8 +28,15 @@ SECRET_KEY = os.environ['SECRET_KEY']
 DEBUG = True
 
 # Список разрешенных доменов и ip адресов
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+]
 
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+]
 
 # Подключенные Django приложения
 
@@ -148,3 +155,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Модель пользователя
 AUTH_USER_MODEL = 'users.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+}
+
+# Хранение загруженных пользователями файлов
+MEDIA_ROOT = BASE_DIR / 'media'

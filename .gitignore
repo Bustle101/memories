@@ -45,3 +45,9 @@ Thumbs.db
 
 # Результаты тестирования
 coverage/
+
+# Pytest cache
+.pytest_cache/
+
+# Загруженные пользователями файлы
+/backend/media/

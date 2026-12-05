@@ -6,6 +6,10 @@ from django.contrib.sessions.models import Session
 
 from users.models import User
 
+from io import BytesIO
+
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 # Разрешаем тестам взаимодействовать с тестовой БД
 pytestmark = pytest.mark.django_db
@@ -290,3 +294,172 @@ def test_logout_without_csrf(authenticated_client):
     response = authenticated_client.get(reverse('me'))
 
     assert response.status_code == 200
+
+
+
+# Тестовые данные
+NEW_PASSWORD = 'NewSecure#7391'
+
+
+# PROFILE-01. Успешная смена пароля
+def test_change_password_success(authenticated_client, user):
+
+    token = get_csrf_token(authenticated_client)
+
+    response = authenticated_client.post(
+        reverse('change-password'),
+        {
+            'current_password': PASSWORD,
+            'new_password': NEW_PASSWORD
+        },
+        format='json',
+        HTTP_X_CSRFTOKEN=token
+    )
+
+    assert response.status_code == 200
+
+    user.refresh_from_db()
+
+    assert user.check_password(NEW_PASSWORD)
+    assert not user.check_password(PASSWORD)
+
+    # Проверка сохранения авторизации
+    response = authenticated_client.get(reverse('me'))
+
+    assert response.status_code == 200
+
+
+# PROFILE-02 - PROFILE-04. Некорректная смена пароля
+@pytest.mark.parametrize(
+    'current_password, new_password',
+    [
+        ('wrong_password', NEW_PASSWORD),
+        (PASSWORD, '123'),
+        (PASSWORD, PASSWORD)
+    ]
+)
+def test_change_password_invalid(
+    authenticated_client,
+    user,
+    current_password,
+    new_password
+):
+
+    token = get_csrf_token(authenticated_client)
+
+    response = authenticated_client.post(
+        reverse('change-password'),
+        {
+            'current_password': current_password,
+            'new_password': new_password
+        },
+        format='json',
+        HTTP_X_CSRFTOKEN=token
+    )
+
+    assert response.status_code == 400
+
+    user.refresh_from_db()
+
+    assert user.check_password(PASSWORD)
+
+
+# Создание тестового изображения
+@pytest.fixture
+def avatar_file():
+
+    buffer = BytesIO()
+
+    Image.new(
+        'RGB',
+        (100, 100),
+        color='blue'
+    ).save(buffer, format='PNG')
+
+    return SimpleUploadedFile(
+        'avatar.png',
+        buffer.getvalue(),
+        content_type='image/png'
+    )
+
+
+# PROFILE-05. Успешная загрузка фотографии
+def test_upload_avatar(
+    authenticated_client,
+    user,
+    avatar_file,
+    settings,
+    tmp_path
+):
+
+    settings.MEDIA_ROOT = tmp_path
+
+    token = get_csrf_token(authenticated_client)
+
+    response = authenticated_client.post(
+        reverse('avatar'),
+        {'avatar': avatar_file},
+        format='multipart',
+        HTTP_X_CSRFTOKEN=token
+    )
+
+    assert response.status_code == 200
+
+    user.refresh_from_db()
+
+    assert user.avatar
+    assert user.avatar.storage.exists(user.avatar.name)
+
+    # Проверка получения данных фотографии
+    response = authenticated_client.get(reverse('me'))
+
+    assert response.data['avatar'] is not None
+
+    # Проверка получения файла
+    response = authenticated_client.get(reverse('avatar'))
+
+    assert response.status_code == 200
+    assert response['Content-Type'] == 'image/png'
+
+    response.close()
+
+
+# PROFILE-06. Загрузка некорректного файла
+def test_upload_invalid_avatar(authenticated_client):
+
+    file = SimpleUploadedFile(
+        'avatar.png',
+        b'not an image',
+        content_type='image/png'
+    )
+
+    token = get_csrf_token(authenticated_client)
+
+    response = authenticated_client.post(
+        reverse('avatar'),
+        {'avatar': file},
+        format='multipart',
+        HTTP_X_CSRFTOKEN=token
+    )
+
+    assert response.status_code == 400
+
+
+# PROFILE-07 - PROFILE-08. Запросы без авторизации
+@pytest.mark.parametrize(
+    'url_name',
+    ['change-password', 'avatar']
+)
+def test_profile_unauthenticated(api_client, url_name):
+
+    response = api_client.post(reverse(url_name))
+
+    assert response.status_code == 403
+
+
+# PROFILE-09. Получение фотографии без авторизации
+def test_get_avatar_unauthenticated(api_client):
+
+    response = api_client.get(reverse('avatar'))
+
+    assert response.status_code == 403

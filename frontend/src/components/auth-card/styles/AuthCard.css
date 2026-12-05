@@ -84,3 +84,19 @@
   color: #000000;
   text-decoration: underline;
 }
+
+/* Сообщение об ошибке */
+
+.auth-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 14px;
+}
+
+
+/* Заблокированная кнопка */
+
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -29,6 +29,12 @@ class User(AbstractUser):
         db_column='password_hash'
     )
 
+    avatar = models.ImageField(
+        upload_to='avatars/',
+        blank=True,
+        max_length=255
+    )
+
     first_name = None
     last_name = None
 

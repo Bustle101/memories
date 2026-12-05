@@ -1,19 +1,27 @@
 import { useState, useRef } from 'react'
 
+import { changePassword } from '../../services/authApi'
+
 import './styles/Profile.css'
+
 
 // Страница профиля
 
-// Временные данные пользователя
-const USER = {
-  login: 'username',
-  email: 'user@example.com'
-}
+function Profile({ user, avatar, onAvatarChange, onLogout }) {
 
-function Profile({ avatar, onAvatarChange }) {
   const fileInputRef = useRef(null)
 
+  // Состояние выхода из аккаунта
+
+  const [logoutError, setLogoutError] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  // Состояние фотографии
+
   const [avatarError, setAvatarError] = useState('')
+  const [avatarLoading, setAvatarLoading] = useState(false)
+
+  // Состояние формы смены пароля
 
   const [isChangingPassword, setIsChangingPassword] =
     useState(false)
@@ -21,7 +29,19 @@ function Profile({ avatar, onAvatarChange }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [repeatPassword, setRepeatPassword] = useState('')
+
+  const [passwordLoading, setPasswordLoading] = useState(false)
+  const [passwordError, setPasswordError] = useState('')
   const [passwordMessage, setPasswordMessage] = useState('')
+
+
+  // Проверка выполнения запросов
+
+  const isBusy =
+    loggingOut ||
+    avatarLoading ||
+    passwordLoading
+
 
   // Проверка паролей
 
@@ -35,17 +55,47 @@ function Profile({ avatar, onAvatarChange }) {
     newPassword === repeatPassword &&
     newPassword !== currentPassword
 
+
+  // Выход из аккаунта
+
+  async function handleLogout() {
+
+    if (isBusy) {
+      return
+    }
+
+    setLogoutError('')
+    setLoggingOut(true)
+
+    try {
+
+      await onLogout()
+
+    } catch (error) {
+
+      setLogoutError(error.message)
+
+    } finally {
+
+      setLoggingOut(false)
+
+    }
+  }
+
+
   // Загрузка фотографии
 
-  function handleAvatarChange(event) {
+  async function handleAvatarChange(event) {
+
     const file = event.target.files?.[0]
 
     event.target.value = ''
-    setAvatarError('')
 
-    if (!file) {
+    if (!file || isBusy) {
       return
     }
+
+    setAvatarError('')
 
     const allowedTypes = [
       'image/jpeg',
@@ -53,59 +103,118 @@ function Profile({ avatar, onAvatarChange }) {
       'image/webp'
     ]
 
+    // Проверка формата фотографии
+
     if (!allowedTypes.includes(file.type)) {
-      setAvatarError('Выберите изображение JPG, PNG или WEBP')
+
+      setAvatarError(
+        'Выберите изображение JPG, PNG или WEBP'
+      )
+
       return
     }
+
+    // Проверка размера фотографии
 
     if (file.size > 2 * 1024 * 1024) {
-      setAvatarError('Размер фотографии не должен превышать 2 МБ')
+
+      setAvatarError(
+        'Размер фотографии не должен превышать 2 МБ'
+      )
+
       return
     }
 
-    const reader = new FileReader()
+    setAvatarLoading(true)
 
-    reader.onload = () => {
     try {
-        onAvatarChange(reader.result)
-    } catch {
-        setAvatarError('Не удалось сохранить фотографию')
-    }
-    }
 
-    reader.onerror = () => {
-      setAvatarError('Не удалось загрузить фотографию')
-    }
+      await onAvatarChange(file)
 
-    reader.readAsDataURL(file)
+    } catch (error) {
+
+      setAvatarError(error.message)
+
+    } finally {
+
+      setAvatarLoading(false)
+
+    }
   }
 
-  // Закрытие формы смены пароля
 
+  // Закрытие формы смены пароля
   function closePasswordForm() {
+
     setIsChangingPassword(false)
 
     setCurrentPassword('')
     setNewPassword('')
     setRepeatPassword('')
+
     setPasswordMessage('')
+    setPasswordError('')
   }
 
-  // Смена пароля
 
-  function handleChangePassword(event) {
-    event.preventDefault()
+  // Открытие и закрытие формы смены пароля
 
-    if (!canChangePassword) {
+  function togglePasswordForm() {
+
+    if (isBusy) {
       return
     }
 
-    // Здесь в дальнейшем будет запрос к серверу
+    if (isChangingPassword) {
 
-    setPasswordMessage(
-      'Сервер пока не подключён. Пароль не изменён.'
-    )
+      closePasswordForm()
+
+    } else {
+
+      setIsChangingPassword(true)
+
+    }
   }
+
+
+  // Смена пароля
+
+  async function handleChangePassword(event) {
+
+    event.preventDefault()
+
+    if (!canChangePassword || isBusy) {
+      return
+    }
+
+    setPasswordError('')
+    setPasswordMessage('')
+    setPasswordLoading(true)
+
+    try {
+
+      const result = await changePassword(
+        currentPassword,
+        newPassword
+      )
+
+      setCurrentPassword('')
+      setNewPassword('')
+      setRepeatPassword('')
+
+      setPasswordMessage(result.message)
+
+    } catch (error) {
+
+      setPasswordError(error.message)
+
+    } finally {
+
+      setPasswordLoading(false)
+
+    }
+  }
+
 
   return (
     <main className="profile-page">
@@ -121,14 +230,17 @@ function Profile({ avatar, onAvatarChange }) {
           {/* Фотография профиля */}
 
           <div className="profile-photo-section">
-
             <div className="profile-avatar">
+
               {avatar ? (
+
                 <img
                   src={avatar}
                   alt="Фото профиля"
                 />
+
               ) : (
+
                 <svg
                   width="80"
                   height="80"
@@ -139,9 +251,12 @@ function Profile({ avatar, onAvatarChange }) {
                   aria-hidden="true"
                 >
                   <circle cx="12" cy="8" r="4" />
+
                   <path d="M4 21V19C4 10 20 10 20 19V21" />
                 </svg>
+
               )}
+
             </div>
 
             <input
@@ -151,15 +266,19 @@ function Profile({ avatar, onAvatarChange }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handleAvatarChange}
+              disabled={isBusy}
               hidden
             />
 
             <button
               className="profile-photo-button"
               type="button"
+              disabled={isBusy}
               onClick={() => fileInputRef.current?.click()}
             >
-              Изменить фото
+              {avatarLoading
+                ? 'Загрузка...'
+                : 'Изменить фото'}
             </button>
 
             {avatarError && (
@@ -173,62 +292,88 @@ function Profile({ avatar, onAvatarChange }) {
           {/* Информация о пользователе */}
 
           <div className="profile-information">
-
             <div className="profile-field">
               <span className="profile-label">
                 Логин
               </span>
 
               <span className="profile-value">
-                {USER.login}
+                {user.username}
               </span>
-            </div>
 
+            </div>
             <div className="profile-field">
               <span className="profile-label">
                 Электронная почта
               </span>
 
               <span className="profile-value">
-                {USER.email}
+                {user.email}
               </span>
             </div>
+
+
+            {/* Кнопка смены пароля */}
 
             <button
               className="profile-button"
               type="button"
               aria-expanded={isChangingPassword}
-              onClick={() => {
-                if (isChangingPassword) {
-                  closePasswordForm()
-                } else {
-                  setIsChangingPassword(true)
-                }
-              }}
+              disabled={isBusy}
+              onClick={togglePasswordForm}
             >
               {isChangingPassword
                 ? 'Отменить'
                 : 'Сменить пароль'}
             </button>
 
+
+            {/* Кнопка выхода из аккаунта */}
+
+            <button
+              className="profile-button"
+              type="button"
+              disabled={isBusy}
+              onClick={handleLogout}
+            >
+              {loggingOut
+                ? 'Выход...'
+                : 'Выйти'}
+            </button>
+
+            {logoutError && (
+              <p className="profile-error" role="alert">
+                {logoutError}
+              </p>
+            )}
+
           </div>
 
         </div>
 
+
         {/* Форма смены пароля */}
 
         {isChangingPassword && (
+
           <form
             className="profile-password-form"
             onSubmit={handleChangePassword}
-            onChange={() => setPasswordMessage('')}
+            onChange={() => {
+              setPasswordMessage('')
+              setPasswordError('')
+            }}
           >
 
             <h2 className="profile-password-title">
               Смена пароля
             </h2>
 
+
+            {/* Текущий пароль */}
+
             <label className="profile-password-field">
+
               Текущий пароль
 
               <input
@@ -236,24 +381,32 @@ function Profile({ avatar, onAvatarChange }) {
                 name="currentPassword"
                 autoComplete="current-password"
                 value={currentPassword}
+                disabled={isBusy}
                 onChange={(event) =>
                   setCurrentPassword(event.target.value)
                 }
               />
+
             </label>
 
+
+            {/* Новый пароль */}
+
             <label className="profile-password-field">
+
               Новый пароль
 
               <input
                 type="password"
-                autoComplete="new-password"
                 name="newPassword"
+                autoComplete="new-password"
                 value={newPassword}
+                disabled={isBusy}
                 onChange={(event) =>
                   setNewPassword(event.target.value)
                 }
               />
+
             </label>
 
             <span className="profile-hint">
@@ -261,19 +414,25 @@ function Profile({ avatar, onAvatarChange }) {
               от текущего.
             </span>
 
+
+            {/* Повтор нового пароля */}
+
             <label className="profile-password-field">
+
               Повторите новый пароль
 
               <input
                 type="password"
-                autoComplete="new-password"
                 name="repeatPassword"
+                autoComplete="new-password"
                 value={repeatPassword}
                 aria-invalid={passwordsMismatch}
+                disabled={isBusy}
                 onChange={(event) =>
                   setRepeatPassword(event.target.value)
                 }
               />
+
             </label>
 
             {passwordsMismatch && (
@@ -282,21 +441,39 @@ function Profile({ avatar, onAvatarChange }) {
               </span>
             )}
 
+
+            {/* Сохранение нового пароля */}
+
             <button
               className="profile-button"
               type="submit"
-              disabled={!canChangePassword}
+              disabled={!canChangePassword || isBusy}
             >
-              Сохранить пароль
+              {passwordLoading
+                ? 'Сохранение...'
+                : 'Сохранить пароль'}
             </button>
 
+
+            {/* Сообщение об ошибке */}
+
+            {passwordError && (
+              <p className="profile-error" role="alert">
+                {passwordError}
+              </p>
+            )}
+
+
+            {/* Сообщение об успешной смене пароля */}
+
             {passwordMessage && (
-              <p className="profile-hint" role="status">
+              <p className="profile-success" role="status">
                 {passwordMessage}
               </p>
             )}
 
           </form>
+
         )}
 
       </section>

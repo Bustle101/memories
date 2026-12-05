@@ -206,8 +206,24 @@
   font-size: 13px;
 }
 
-/* Адаптивность */
+/* Сообщение об успешном выполнении операции */
 
+.profile-success {
+  margin: 0;
+  color: #278044;
+  font-size: 13px;
+}
+
+
+/* Заблокированная кнопка загрузки фотографии */
+
+.profile-photo-button:disabled {
+  color: #999999;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* Адаптивность */
 @media (max-width: 640px) {
   .profile-page {
     padding: 30px 16px;

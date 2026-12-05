@@ -1,4 +1,7 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import { loginUser } from '../../services/authApi'
 
 import AuthCard from '../../components/auth-card/AuthCard'
 import AuthField from '../../components/auth-field/AuthField'
@@ -6,14 +9,40 @@ import AuthField from '../../components/auth-field/AuthField'
 import './styles/SignIn.css'
 
 // Страница авторизации
-function SignIn() {
 
-  const navigate = useNavigate()
+function SignIn({ onLogin }) {
 
-  // пока что переход на страницу альбомов
-  function handleSubmit(event) {
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  // Отправка данных на сервер
+
+  async function handleSubmit(event) {
     event.preventDefault()
-    navigate('/albums')
+
+    const form = new FormData(event.currentTarget)
+
+    setError('')
+    setLoading(true)
+
+    try {
+
+      const user = await loginUser({
+        username: form.get('username'),
+        password: form.get('password')
+      })
+
+      onLogin(user)
+
+    } catch (error) {
+
+      setError(error.message)
+
+    } finally {
+
+      setLoading(false)
+
+    }
   }
 
   return (
@@ -38,8 +67,18 @@ function SignIn() {
           autoComplete="current-password"
         />
 
-        <button className="auth-button" type="submit">
-          Войти
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button
+          className="auth-button"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? 'Вход...' : 'Войти'}
         </button>
       </form>
 

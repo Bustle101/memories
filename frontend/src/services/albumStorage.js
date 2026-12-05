@@ -1,9 +1,15 @@
 const STORAGE_KEY = 'remember_albums'
 
-// Загрузка альбомов
-export function loadAlbums() {
+
+// Загрузка альбомов пользователя
+
+export function loadAlbums(userId) {
+
   try {
-    const savedAlbums = localStorage.getItem(STORAGE_KEY)
+
+    const savedAlbums = localStorage.getItem(
+      `${STORAGE_KEY}_${userId}`
+    )
 
     if (!savedAlbums) {
       return []
@@ -26,20 +32,30 @@ export function loadAlbums() {
             }
           ]
     }))
+
   } catch (error) {
+
     console.error('Ошибка загрузки альбомов:', error)
     return []
+
   }
 }
 
-// Сохранение альбомов
-export function saveAlbums(albums) {
+
+// Сохранение альбомов пользователя
+
+export function saveAlbums(albums, userId) {
+
   try {
+
     localStorage.setItem(
-      STORAGE_KEY,
+      `${STORAGE_KEY}_${userId}`,
       JSON.stringify(albums)
     )
+
   } catch (error) {
+
     console.error('Ошибка сохранения альбомов:', error)
+
   }
 }

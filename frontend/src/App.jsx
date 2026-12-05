@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import MainLayout from './components/layout/MainLayout'
 import SignIn from './pages/sign-in/SignIn'
@@ -8,62 +8,39 @@ import Albums from './pages/albums/Albums'
 import Album from './pages/album/Album'
 import Profile from './pages/profile/Profile'
 
-import {loadAlbums,saveAlbums} from './services/albumStorage'
+import { loadAlbums, saveAlbums } from './services/albumStorage'
+import { getCurrentUser, logoutUser, uploadAvatar} from './services/authApi'
 
 
-const AVATAR_STORAGE_KEY = 'remember_profile_avatar'
+// Компонент для авторизованного пользователя
 
-function App() {
+function AuthenticatedApp({ user, onLogout, onUserChange }) {
 
-  // Состояние альбомов
-  const [albums, setAlbums] = useState(loadAlbums)
+  // Состояние альбомов пользователя
 
-  // Обновляем альбомы на странице, если меняются данные
+  const [albums, setAlbums] = useState(
+    () => loadAlbums(user.id)
+  )
+
+  const avatar = user.avatar || ''
+
+  // Сохранение альбомов при изменении
+
   useEffect(() => {
-    saveAlbums(albums)
-  }, [albums])
+    saveAlbums(albums, user.id)
+  }, [albums, user.id])
 
-  // Состояние фотографии профиля
-  const [avatar, setAvatar] = useState(() => {
-    try {
-      return localStorage.getItem(AVATAR_STORAGE_KEY) || ''
-    } catch {
-      return ''
-    }
-  })
 
-  // Меняем фотографию аватарки
-  function handleAvatarChange(newAvatar) {
-    localStorage.setItem(
-      AVATAR_STORAGE_KEY,
-      newAvatar
-    )
+  // Изменение фотографии профиля
+  async function handleAvatarChange(file) {
 
-    setAvatar(newAvatar)
+    const updatedUser = await uploadAvatar(file)
+
+    onUserChange(updatedUser)
   }
 
-return (
-  <BrowserRouter>
+  return (
     <Routes>
-
-      <Route
-        path="/"
-        element={<Navigate to="/sign-in" replace />}
-      />
-
-      {/* Страницы без Header */}
-
-      <Route
-        path="/sign-in"
-        element={<SignIn />}
-      />
-
-      <Route
-        path="/sign-up"
-        element={<SignUp />}
-      />
-
-      {/* Страницы с Header */}
 
       <Route
         element={
@@ -98,8 +75,10 @@ return (
           path="/profile"
           element={
             <Profile
+              user={user}
               avatar={avatar}
               onAvatarChange={handleAvatarChange}
+              onLogout={onLogout}
             />
           }
         />
@@ -112,8 +91,120 @@ return (
       />
 
     </Routes>
-  </BrowserRouter>
-)
+  )
+}
+
+
+// Основной компонент приложения
+
+function App() {
+
+  // Данные текущего пользователя
+
+  const [user, setUser] = useState(null)
+
+  // Состояние загрузки и ошибки
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  // Проверка сессии при открытии приложения
+
+  useEffect(() => {
+    let active = true
+
+    getCurrentUser()
+      .then((currentUser) => {
+        if (active) {
+          setUser(currentUser)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setError('Не удалось подключиться к серверу')
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // Выход из аккаунта
+
+  async function handleLogout() {
+    await logoutUser()
+    setUser(null)
+  }
+
+  // Ожидание ответа сервера
+
+  if (loading) {
+    return <p role="status">Загрузка...</p>
+  }
+
+  // Ошибка подключения к серверу
+
+  if (error) {
+    return (
+      <main>
+        <p role="alert">{error}</p>
+
+        <button onClick={() => window.location.reload()}>
+          Повторить
+        </button>
+      </main>
+    )
+  }
+
+  return (
+    <BrowserRouter>
+
+      {user ? (
+
+        <AuthenticatedApp
+          key={user.id}
+          user={user}
+          onLogout={handleLogout}
+          onUserChange={(updatedUser) => {
+            setUser((currentUser) =>
+              currentUser?.id === updatedUser.id
+                ? updatedUser
+                : currentUser
+            )
+          }}
+        />
+
+      ) : (
+
+        <Routes>
+
+          <Route
+            path="/sign-in"
+            element={<SignIn onLogin={setUser} />}
+          />
+
+          <Route
+            path="/sign-up"
+            element={<SignUp />}
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/sign-in" replace />}
+          />
+
+        </Routes>
+
+      )}
+
+    </BrowserRouter>
+  )
 }
 
 export default App
