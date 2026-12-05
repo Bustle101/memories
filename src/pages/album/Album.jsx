@@ -8,6 +8,9 @@ import CreatePost from './components/create-post/CreatePost'
 
 import PostList from './components/post-list/PostList'
 
+import AlbumMap from './components/album-map/AlbumMap'
+import { updatePageMap } from './components/album-map/mapData'
+
 import {savePost, deletePostsByPage} from '../../services/postStorage'
 
 
@@ -44,7 +47,21 @@ function Album({ albums, setAlbums }) {
   // Определение активной страницы
 
   const selectedPageId = pages.some((page) => page.id === activePageId) ? activePageId : pages[0]?.id ?? null
+  
+  // Получение объекта выбранной страницы
+  const selectedPage = pages.find((page) => page.id === selectedPageId)
 
+  // Изменение карты только выбранной страницы
+  function handleMapChange(update) {
+    setAlbums((previousAlbums) =>
+      updatePageMap(
+        previousAlbums,
+        albumId,
+        selectedPageId,
+        update
+      )
+    )
+  }
   // Выбор страницы
 
   function handleSelectPage(pageId) {
@@ -193,11 +210,20 @@ function Album({ albums, setAlbums }) {
 
           {selectedPageId && (
             <>
-              { !isSearching && (
-                <CreatePost
-                key={selectedPageId}
-                onAddPost={handleAddPost}
-              />)}
+              {!isSearching && (
+                <>
+                  <AlbumMap
+                    key={`map-${albumId}-${selectedPageId}`}
+                    mapData={selectedPage?.mapData}
+                    onChange={handleMapChange}
+                  />
+
+                  <CreatePost
+                    key={selectedPageId}
+                    onAddPost={handleAddPost}
+                  />
+                </>
+              )}
 
               <PostList
                 key={isSearching ? `search-${albumId}` : `posts-${selectedPageId}`}

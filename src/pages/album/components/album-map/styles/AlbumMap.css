@@ -1,0 +1,154 @@
+.album-map {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #cfcfcf;
+  background-color: #ffffff;
+  min-width: 0;
+}
+
+.album-map-header,
+.album-map-route-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.album-map-header {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.album-map-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.album-map-container {
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
+  width: 100%;
+  height: 360px;
+  background-color: #eeeeee;
+  border: 1px solid #cfcfcf;
+}
+
+.album-map-container--adding {
+  cursor: crosshair;
+}
+
+.album-map-button {
+  padding: 7px 10px;
+  border: 1px solid #aaaaaa;
+  background-color: #ffffff;
+  color: #222222;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.album-map-button:hover:not(:disabled) {
+  background-color: #eeeeee;
+}
+
+.album-map-button:disabled {
+  color: #777777;
+  background-color: #f5f5f5;
+  cursor: default;
+}
+
+.album-map-button--delete {
+  color: #a52222;
+}
+
+.album-map-hint {
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #555555;
+  overflow-wrap: anywhere;
+}
+
+.album-map-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.album-map-field {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.album-map-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #aaaaaa;
+}
+
+.album-map-coordinates {
+  align-self: flex-end;
+  padding: 8px 0;
+  color: #555555;
+  font-size: 12px;
+}
+
+.album-map-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+
+.album-map-popup span {
+  color: #555555;
+  font-size: 12px;
+}
+
+.album-map-marker {
+  background: transparent;
+  border: none;
+}
+
+.album-map-pin {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  background-color: #356ba6;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.album-map-pin::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 10px;
+  height: 10px;
+  background-color: #ffffff;
+  border-radius: 50%;
+}
+
+@media (max-width: 540px) {
+  .album-map {
+    padding: 10px;
+  }
+
+  .album-map-container {
+    height: 280px;
+  }
+}

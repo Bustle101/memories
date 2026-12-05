@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 
-import Header from './components/header/Header'
+import MainLayout from './components/layout/MainLayout'
 import SignIn from './pages/sign-in/SignIn'
 import SignUp from './pages/sign-up/SignUp'
 import Albums from './pages/albums/Albums'
@@ -42,27 +42,37 @@ function App() {
     setAvatar(newAvatar)
   }
 
-  return (
-    <BrowserRouter>
+return (
+  <BrowserRouter>
+    <Routes>
 
-      <Header albums={albums} avatar={avatar} />
+      <Route
+        path="/"
+        element={<Navigate to="/sign-in" replace />}
+      />
 
-      <Routes>
+      {/* Страницы без Header */}
 
-        <Route
-          path="/"
-          element={<Navigate to="/sign-in" replace />}
-        />
+      <Route
+        path="/sign-in"
+        element={<SignIn />}
+      />
 
-        <Route
-          path="/sign-in"
-          element={<SignIn />}
-        />
+      <Route
+        path="/sign-up"
+        element={<SignUp />}
+      />
 
-        <Route
-          path="/sign-up"
-          element={<SignUp />}
-        />
+      {/* Страницы с Header */}
+
+      <Route
+        element={
+          <MainLayout
+            albums={albums}
+            avatar={avatar}
+          />
+        }
+      >
 
         <Route
           path="/albums"
@@ -94,15 +104,16 @@ function App() {
           }
         />
 
-        <Route
-          path="*"
-          element={<Navigate to="/albums" replace />}
-        />
+      </Route>
 
-      </Routes>
+      <Route
+        path="*"
+        element={<Navigate to="/albums" replace />}
+      />
 
-    </BrowserRouter>
-  )
+    </Routes>
+  </BrowserRouter>
+)
 }
 
 export default App
