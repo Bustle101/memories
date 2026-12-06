@@ -8,7 +8,6 @@ import AuthField from '../../components/auth-field/AuthField'
 
 import './styles/SignUp.css'
 
-
 // Страница регистрации
 
 function SignUp() {
@@ -118,7 +117,6 @@ function SignUp() {
         >
           {loading ? 'Регистрация...' : 'Зарегистрироваться'}
         </button>
-
       </form>
 
     </AuthCard>

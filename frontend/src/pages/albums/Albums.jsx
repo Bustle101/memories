@@ -5,7 +5,7 @@ import CreateAlbumModal from '../../components/create-album-modal/CreateAlbumMod
 import Search from '../../components/search/Search'
 import './styles/Albums.css'
 
-import { deletePostsByAlbum } from '../../services/postStorage'
+import { createAlbum, updateAlbum, deleteAlbum } from '../../services/albumApi'
 import { matchesAlbum } from '../../services/keywordSearch'
 
 // Страница альбомов
@@ -17,10 +17,12 @@ function Albums({ albums, setAlbums }) {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
     const [editingAlbum, setEditingAlbum] = useState(null)
+    const [deleting, setDeleting] = useState(false)
 
 
     // открытие окна создания альбомов
     function openCreateModal() {
+        if (deleting) return
         setEditingAlbum(null)
         setIsCreateModalOpen(true)
     }
@@ -50,32 +52,30 @@ function Albums({ albums, setAlbums }) {
         }, [albums, searchQuery])
 
     // создание альбома
-    function handleCreateAlbum(savedAlbum) {
-        setAlbums((previousAlbums) => {
-            const albumExists = previousAlbums.some(
-                (album) => album.id === savedAlbum.id
-            )
-
-            if (albumExists) {
-                return previousAlbums.map((album) =>
-                    album.id === savedAlbum.id
-                    ? savedAlbum
+    async function handleCreateAlbum(data) {
+        if (editingAlbum) {
+            const savedAlbum = await updateAlbum(editingAlbum.id, data)
+            setAlbums((previousAlbums) => previousAlbums.map((album) =>
+                album.id === savedAlbum.id
+                    ? { ...savedAlbum, pages: album.pages }
                     : album
-                )
-            }
-
-            return [...previousAlbums, savedAlbum]
-        })
+            ))
+        } else {
+            const savedAlbum = await createAlbum(data)
+            setAlbums((previousAlbums) => [...previousAlbums, savedAlbum])
+        }
     }
 
     // редактирование альбома
     function handleEditAlbum(album) {
+        if (deleting) return
         setEditingAlbum(album)
         setIsCreateModalOpen(true)
     }
 
     // удаление альбома
     async function handleDeleteAlbum(album) {
+      if (deleting || isCreateModalOpen) return
       const confirmed = window.confirm(
         `Удалить альбом «${album.title}»?\n\n` +
         'Все страницы и воспоминания альбома будут удалены. '
@@ -85,19 +85,18 @@ function Albums({ albums, setAlbums }) {
         return
       }
 
+      setDeleting(true)
       try {
-        await deletePostsByAlbum(album.id)
-      } catch (error) {
-        console.error('Ошибка удаления постов:', error)
-        window.alert('Не удалось удалить альбом')
-        return
-      }
-
-      setAlbums((previousAlbums) =>
-        previousAlbums.filter(
+        await deleteAlbum(album.id)
+        setAlbums((previousAlbums) => previousAlbums.filter(
           (item) => item.id !== album.id
-        )
-      )
+        ))
+        // Связанные воспоминания и файлы удаляет сервер
+      } catch (error) {
+        window.alert(error.message)
+      } finally {
+        setDeleting(false)
+      }
     }
 
   return (
@@ -114,6 +113,7 @@ function Albums({ albums, setAlbums }) {
           <button
             className="albums-create-button"
             type="button"
+            disabled={deleting}
             onClick={openCreateModal}
           >
             Создать
@@ -140,6 +140,7 @@ function Albums({ albums, setAlbums }) {
                     album={album}
                     onEdit={handleEditAlbum}
                     onDelete={handleDeleteAlbum}
+                    disabled={deleting}
                     />
                   ))}
                 </div>

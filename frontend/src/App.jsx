@@ -8,28 +8,63 @@ import Albums from './pages/albums/Albums'
 import Album from './pages/album/Album'
 import Profile from './pages/profile/Profile'
 
-import { loadAlbums, saveAlbums } from './services/albumStorage'
-import { getCurrentUser, logoutUser, uploadAvatar} from './services/authApi'
+import { getAlbums } from './services/albumApi'
+import { getCurrentUser, logoutUser, uploadAvatar } from './services/authApi'
 
 
 // Компонент для авторизованного пользователя
 
 function AuthenticatedApp({ user, onLogout, onUserChange }) {
 
-  // Состояние альбомов пользователя
-
-  const [albums, setAlbums] = useState(
-    () => loadAlbums(user.id)
-  )
+  // Альбомы загружаются с сервера
+  const [albums, setAlbums] = useState([])
+  const [albumsLoading, setAlbumsLoading] = useState(true)
+  const [albumsError, setAlbumsError] = useState('')
+  const [retry, setRetry] = useState(0)
 
   const avatar = user.avatar || ''
 
-  // Сохранение альбомов при изменении
-
   useEffect(() => {
-    saveAlbums(albums, user.id)
-  }, [albums, user.id])
+    const controller = new AbortController()
 
+    getAlbums({ signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setAlbums(data)
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setAlbumsError(error.message)
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setAlbumsLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [user.id, retry])
+
+  const albumStatus = albumsLoading ? (
+    <main className="albums-page"><p role="status">Загрузка альбомов...</p></main>
+  ) : albumsError ? (
+    <main className="albums-page">
+
+      <p role="alert">{albumsError}</p>
+
+      <button
+        type="button"
+        onClick={() => {
+          setAlbumsLoading(true)
+          setAlbumsError('')
+          setRetry((value) => value + 1)
+        }}
+      >
+        Повторить
+      </button>
+
+    </main>
+  ) : null
 
   // Изменение фотографии профиля
   async function handleAvatarChange(file) {
@@ -54,7 +89,7 @@ function AuthenticatedApp({ user, onLogout, onUserChange }) {
         <Route
           path="/albums"
           element={
-            <Albums
+            albumStatus || <Albums
               albums={albums}
               setAlbums={setAlbums}
             />
@@ -64,7 +99,7 @@ function AuthenticatedApp({ user, onLogout, onUserChange }) {
         <Route
           path="/albums/:albumId"
           element={
-            <Album
+            albumStatus || <Album
               albums={albums}
               setAlbums={setAlbums}
             />

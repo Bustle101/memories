@@ -1,7 +1,4 @@
-const MONTHS = [
-  'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
-  'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'
-]
+import { MONTHS } from '../utils/dateUtils.js'
 
 // обрабатываем текст запроса
 function normalize(value) {
@@ -12,7 +9,7 @@ function normalize(value) {
 }
 
 // Все слова запроса должны встречаться в доступных текстовых полях
-export function matchesKeywords(query, fields) {
+function matchesKeywords(query, fields) {
   const normalizedQuery = normalize(query)
 
   if (!normalizedQuery) {

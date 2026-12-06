@@ -1,10 +1,3 @@
-
-export const EMPTY_MAP = {
-  places: [],
-  route: [],
-  view: { center: [30, 0], zoom: 2 }
-}
-
 export function addPlace(data, place) {
   return { ...data, places: [...data.places, place] }
 }
@@ -26,15 +19,4 @@ export function appendRoutePoint(data, placeId) {
   }
 
   return { ...data, route: [...data.route, placeId] }
-}
-
-
-export function updatePageMap(albums, albumId, pageId, update) {
-  return albums.map((album) => album.id !== albumId ? album : {
-    ...album,
-    pages: album.pages.map((page) => page.id !== pageId ? page : {
-      ...page,
-      mapData: update(page.mapData ?? EMPTY_MAP)
-    })
-  })
 }

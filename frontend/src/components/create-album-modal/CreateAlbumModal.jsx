@@ -1,20 +1,6 @@
+import { MONTHS } from '../../utils/dateUtils'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './styles/CreateAlbumModal.css'
-
-const MONTHS = [
-  'Январь',
-  'Февраль',
-  'Март',
-  'Апрель',
-  'Май',
-  'Июнь',
-  'Июль',
-  'Август',
-  'Сентябрь',
-  'Октябрь',
-  'Ноябрь',
-  'Декабрь'
-]
 
 // Получение месяцев существующего альбома
 function getAlbumMonths(album) {
@@ -105,8 +91,10 @@ function CreateAlbumModal({
   const titleRef = useRef(null)
 
   const isEditing = editingAlbum !== null
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
-  const currentYear = new Date().getFullYear()
+  const [currentYear] = useState(() => new Date().getFullYear())
   const minYear = currentYear - 100
 
   const yearOptions = useMemo(() => {
@@ -209,6 +197,7 @@ function CreateAlbumModal({
 
   const canCreate =
     title.trim().length > 0 &&
+    title.trim().length <= 255 &&
     isTitleValid &&
     year >= minYear &&
     year <= currentYear &&
@@ -242,41 +231,35 @@ function CreateAlbumModal({
   // Закрытие окна при нажатии на фон
 
   function handleOverlayClick(event) {
-    if (event.target === event.currentTarget) {
+    if (!saving && event.target === event.currentTarget) {
       onClose()
     }
   }
 
   // Создание или сохранение альбома
 
-  function handleCreate() {
-    if (!canCreate) {
-      return
+  async function handleCreate() {
+    if (!canCreate || saving) return
+
+    const data = {
+      title: title.trim(),
+      year,
+      month_from: monthMode === 'single'
+        ? MONTHS.indexOf(singleMonth) + 1
+        : startMonthIndex + 1,
+      month_to: monthMode === 'single' ? null : endMonthIndex + 1
     }
 
-    const period =
-      monthMode === 'single'
-        ? singleMonth.toLowerCase()
-        : `${startMonth.toLowerCase()} — ${endMonth.toLowerCase()}`
-
-    const id = editingAlbum?.id ?? crypto.randomUUID()
-
-    const savedAlbum = {
-        ...editingAlbum,
-        id,
-        title: title.trim(),
-        year: year,
-        period: period,
-        pages: editingAlbum?.pages ?? [
-            {
-            id: `${id}-page-1`,
-            title: 'Страница 1'
-            }
-        ]
+    setError('')
+    setSaving(true)
+    try {
+      await onCreate(data)
+      onClose()
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setSaving(false)
     }
-
-    onCreate(savedAlbum)
-    onClose()
   }
 
   if (!isOpen) {
@@ -301,6 +284,7 @@ function CreateAlbumModal({
         <button
           className="modal-close-button"
           type="button"
+          disabled={saving}
           onClick={onClose}
           aria-label="Закрыть модальное окно"
         >
@@ -320,6 +304,8 @@ function CreateAlbumModal({
             aria-invalid={!isTitleValid}
             value={title}
             onChange={handleTitleChange}
+            maxLength={255}
+            disabled={saving}
             rows={3}
           />
 
@@ -338,6 +324,7 @@ function CreateAlbumModal({
               <select
                 id="album-year"
                 className="modal-select modal-select--year"
+                disabled={saving}
                 value={year}
                 onChange={(event) =>
                   setYear(Number(event.target.value))
@@ -362,6 +349,7 @@ function CreateAlbumModal({
                 id="month-mode"
                 className="modal-select modal-select--mode"
                 aria-label="Режим выбора месяцев"
+                disabled={saving}
                 value={monthMode}
                 onChange={(event) =>
                   setMonthMode(event.target.value)
@@ -379,6 +367,7 @@ function CreateAlbumModal({
                   className="modal-select modal-select--month"
                   aria-label="Месяц"
                   name="singleMonth"
+                  disabled={saving}
                   value={singleMonth}
                   onChange={(event) =>
                     setSingleMonth(event.target.value)
@@ -402,6 +391,7 @@ function CreateAlbumModal({
                   <select
                     className="modal-select modal-select--month"
                     name="startMonth"
+                    disabled={saving}
                     value={startMonth}
                     aria-label="Начальный месяц"
                     onChange={(event) => {
@@ -435,7 +425,7 @@ function CreateAlbumModal({
                     value={endMonth}
                     aria-label="Конечный месяц"
                     aria-invalid={isMonthRangeInvalid}
-                    disabled={startMonth === ''}
+                    disabled={saving || startMonth === ''}
                     onChange={(event) =>
                       setEndMonth(event.target.value)
                     }
@@ -460,14 +450,16 @@ function CreateAlbumModal({
 
           {/* Кнопка создания или сохранения */}
 
+          {error && <p className="modal-error" role="alert">{error}</p>}
+
           <div className="modal-actions">
             <button
               className="modal-create-button"
               type="button"
-              disabled={!canCreate}
+              disabled={!canCreate || saving}
               onClick={handleCreate}
             >
-              {isEditing ? 'Сохранить' : 'Создать'}
+              {saving ? 'Сохранение...' : isEditing ? 'Сохранить' : 'Создать'}
             </button>
           </div>
 

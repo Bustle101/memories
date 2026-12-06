@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react'
 import PostCard from '../post-card/PostCard'
 
 import {
-  loadPosts,
-  loadPostsByAlbum,
+  getPosts,
+  getPostsByAlbum,
   updatePost,
   deletePost
-} from '../../../../services/postStorage'
+} from '../../../../services/postApi'
 
 import { matchesPost } from '../../../../services/keywordSearch'
 
@@ -26,7 +26,7 @@ function PostList({ pageId, albumId, pages, searchQuery = '', refreshKey }) {
   // Загрузка воспоминаний
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
     async function fetchPosts() {
       setIsLoading(true)
@@ -34,8 +34,8 @@ function PostList({ pageId, albumId, pages, searchQuery = '', refreshKey }) {
 
       try {
         const savedPosts = isSearching
-          ? await loadPostsByAlbum(scopeId)
-          : await loadPosts(scopeId)
+          ? await getPostsByAlbum(scopeId, { signal: controller.signal })
+          : await getPosts(scopeId, { signal: controller.signal })
 
         const sortedPosts = [...savedPosts].sort(
           (firstPost, secondPost) =>
@@ -43,17 +43,16 @@ function PostList({ pageId, albumId, pages, searchQuery = '', refreshKey }) {
             new Date(firstPost.createdAt)
         )
 
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setPosts(sortedPosts)
         }
       } catch (error) {
-        console.error('Ошибка загрузки постов:', error)
-
-        if (!cancelled) {
-          setError('Не удалось загрузить воспоминания')
+        if (!controller.signal.aborted) {
+          console.error('Ошибка загрузки постов:', error)
+          setError(error.message || 'Не удалось загрузить воспоминания')
         }
       } finally {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setIsLoading(false)
         }
       }
@@ -62,19 +61,19 @@ function PostList({ pageId, albumId, pages, searchQuery = '', refreshKey }) {
     fetchPosts()
 
     return () => {
-      cancelled = true
+      controller.abort()
     }
   }, [scopeId, isSearching, refreshKey, revision])
 
   // Редактирование воспоминания
 
   async function handleUpdatePost(updatedPost) {
-    await updatePost(updatedPost)
+    const savedPost = await updatePost(updatedPost)
 
     setPosts((previousPosts) =>
       previousPosts.map((post) =>
         post.id === updatedPost.id
-          ? updatedPost
+          ? savedPost
           : post
       )
     )

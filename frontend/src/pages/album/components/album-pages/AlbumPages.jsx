@@ -3,7 +3,7 @@ import './styles/AlbumPages.css'
 
 // Меню со страницами
 
-function AlbumPages({ pages, activePageId, onSelectPage, onAddPage, onDeletePage}) {
+function AlbumPages({ pages, activePageId, onSelectPage, onAddPage, onDeletePage, busy = false }) {
   return (
     <div className="album-pages">
 
@@ -18,6 +18,7 @@ function AlbumPages({ pages, activePageId, onSelectPage, onAddPage, onDeletePage
         <button
           className="album-pages-add-button"
           type="button"
+          disabled={busy}
           onClick={onAddPage}
           aria-label="Добавить страницу"
           title="Добавить страницу"
@@ -64,6 +65,7 @@ function AlbumPages({ pages, activePageId, onSelectPage, onAddPage, onDeletePage
               <button
                 className="album-pages-delete-button"
                 type="button"
+                disabled={busy}
                 onClick={() => onDeletePage(page)}
                 aria-label={`Удалить ${page.title}`}
                 title="Удалить страницу"

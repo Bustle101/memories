@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 
 // Отображение альбома
-function AlbumCard({ album, onEdit, onDelete }) {
+function AlbumCard({ album, onEdit, onDelete, disabled = false }) {
   return (
     <article className="album-card">
       <div className="album-card-cover">
@@ -12,6 +12,7 @@ function AlbumCard({ album, onEdit, onDelete }) {
           <button
             className="album-card-action"
             type="button"
+            disabled={disabled}
             onClick={() => onEdit(album)}
             aria-label="Редактировать альбом"
             title="Редактировать"
@@ -35,6 +36,7 @@ function AlbumCard({ album, onEdit, onDelete }) {
           <button
             className="album-card-action"
             type="button"
+            disabled={disabled}
             onClick={() => onDelete(album)}
             aria-label="Удалить альбом"
             title="Удалить"

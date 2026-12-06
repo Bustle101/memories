@@ -1,5 +1,3 @@
-
-# Create your models here.
 import uuid
 
 from django.db import models
@@ -7,6 +5,7 @@ from albums.models import AlbumPage
 
 # Карта на каждой странице
 class Map(models.Model):
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -19,9 +18,15 @@ class Map(models.Model):
         related_name='map'
     )
 
+    # Центр карты
+    center_latitude = models.FloatField(default=30.0)
+    center_longitude = models.FloatField(default=0.0)
+
+    # Масштаб карты
+    zoom = models.PositiveSmallIntegerField(default=2)
+
     class Meta:
         db_table = 'maps'
-
 
 # Места на карте
 class Place(models.Model):

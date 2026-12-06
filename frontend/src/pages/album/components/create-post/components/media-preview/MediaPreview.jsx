@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import './styles/MediaPreview.css'
 
@@ -7,9 +7,9 @@ const MAX_CAPTION_LENGTH = 50
 // Отображение фотографий и видео при написании поста
 
 function MediaPreview({attachment, onRemove, onCaptionChange, disabled}) {
-    const { id, file, caption } = attachment
+    const { id, file, caption, url, name, mediaType } = attachment
 
-    const [previewUrl, setPreviewUrl] = useState('')
+    const mediaRef = useRef(null)
 
     const captionRef = useRef(null)
 
@@ -25,18 +25,30 @@ function MediaPreview({attachment, onRemove, onCaptionChange, disabled}) {
         textarea.style.height = `${textarea.scrollHeight}px`
         }, [caption])
 
-    const isImage = file.type.startsWith('image/')
-    const isVideo = file.type.startsWith('video/')
+    const isImage = file
+      ? file.type.startsWith('image/')
+      : mediaType === 'image' || mediaType === 'gif'
+    const isVideo = file
+      ? file.type.startsWith('video/')
+      : mediaType === 'video'
 
     // Создание ссылки для предпросмотра файла
-
     useEffect(() => {
-    const url = URL.createObjectURL(file)
+    if (!file || !mediaRef.current) {
+        return
+    }
 
-    setPreviewUrl(url)
+    const element = mediaRef.current
+    const objectUrl = URL.createObjectURL(file)
+
+    element.src = objectUrl
 
     return () => {
-        URL.revokeObjectURL(url)
+        if (element.getAttribute('src') === objectUrl) {
+        element.removeAttribute('src')
+        }
+
+        URL.revokeObjectURL(objectUrl)
     }
     }, [file])
 
@@ -46,21 +58,23 @@ function MediaPreview({attachment, onRemove, onCaptionChange, disabled}) {
 
             <div className="media-preview-container">
 
-            {previewUrl && isImage && (
-                <img
+            {(file || url) && isImage && (
+            <img
+                ref={mediaRef}
                 className="media-preview-content"
-                src={previewUrl}
-                alt={caption || file.name}
-                />
+                src={file ? undefined : url}
+                alt={caption || file?.name || name}
+            />
             )}
 
-            {previewUrl && isVideo && (
-                <video
+            {(file || url) && isVideo && (
+            <video
+                ref={mediaRef}
                 className="media-preview-content"
-                src={previewUrl}
+                src={file ? undefined : url}
                 controls
                 preload="metadata"
-                />
+            />
             )}
 
             {/* Удаление файла */}

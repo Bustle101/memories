@@ -1,38 +1,18 @@
-import { useEffect, useState } from 'react'
-
+import { useState } from 'react'
+import { formatDate } from '../../../../utils/dateUtils'
 import './styles/PostCard.css'
 
 import CreatePost from '../create-post/CreatePost'
 
 // Отображение поста
 
-// Форматирование даты
-function formatDate(date) {
-  const day = String(date.day).padStart(2, '0')
-  const month = String(date.month).padStart(2, '0')
-
-  return `${day}.${month}.${date.year}`
-}
-
 // Отображение фотографии или видео
 function PostMedia({ attachment }) {
-  const file = attachment.file ?? attachment
+  const { url: mediaUrl, name, mediaType } = attachment
   const caption = attachment.caption ?? ''
 
-  const [mediaUrl, setMediaUrl] = useState('')
-
-  const isImage = file.type.startsWith('image/')
-  const isVideo = file.type.startsWith('video/')
-
-  useEffect(() => {
-    const url = URL.createObjectURL(file)
-
-    setMediaUrl(url)
-
-    return () => {
-      URL.revokeObjectURL(url)
-    }
-  }, [file])
+  const isImage = mediaType === 'image' || mediaType === 'gif'
+  const isVideo = mediaType === 'video'
 
   return (
     <div className="post-media">
@@ -43,7 +23,7 @@ function PostMedia({ attachment }) {
           <img
             className="post-media-content"
             src={mediaUrl}
-            alt={caption || file.name}
+            alt={caption || name}
             loading="lazy"
           />
         )}
@@ -113,7 +93,7 @@ function PostCard({
       console.error('Ошибка удаления поста:', error)
 
       window.alert(
-        'Не удалось удалить воспоминание'
+        error.message || 'Не удалось удалить воспоминание'
       )
     } finally {
       setIsDeleting(false)

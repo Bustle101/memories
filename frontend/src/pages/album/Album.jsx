@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import Search from '../../components/search/Search'
 import AlbumPages from './components/album-pages/AlbumPages'
@@ -9,9 +9,9 @@ import CreatePost from './components/create-post/CreatePost'
 import PostList from './components/post-list/PostList'
 
 import AlbumMap from './components/album-map/AlbumMap'
-import { updatePageMap } from './components/album-map/mapData'
 
-import {savePost, deletePostsByPage} from '../../services/postStorage'
+import { createPost } from '../../services/postApi'
+import { createPage, deletePage } from '../../services/albumApi'
 
 
 import './styles/Album.css'
@@ -21,14 +21,27 @@ import './styles/Album.css'
 function Album({ albums, setAlbums }) {
   const { albumId } = useParams()
 
-  const [activePageId, setActivePageId] = useState(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activePageId = searchParams.get('page')
   const [searchQuery, setSearchQuery] = useState('')
   const isSearching = searchQuery.trim().length > 0
   const [postsRevision, setPostsRevision] = useState(0)
+  const [pagesBusy, setPagesBusy] = useState(false)
 
   const album = albums.find(
     (item) => item.id === albumId
   )
+
+  // Удаляем из URL идентификатор несуществующей страницы
+  useEffect(() => {
+    if (album && activePageId && !album.pages.some((page) => page.id === activePageId)) {
+      setSearchParams((previousParams) => {
+        const params = new URLSearchParams(previousParams)
+        params.delete('page')
+        return params
+      }, { replace: true })
+    }
+  }, [album, activePageId, setSearchParams])
 
   if (!album) {
     return (
@@ -48,106 +61,60 @@ function Album({ albums, setAlbums }) {
 
   const selectedPageId = pages.some((page) => page.id === activePageId) ? activePageId : pages[0]?.id ?? null
   
-  // Получение объекта выбранной страницы
-  const selectedPage = pages.find((page) => page.id === selectedPageId)
-
-  // Изменение карты только выбранной страницы
-  function handleMapChange(update) {
-    setAlbums((previousAlbums) =>
-      updatePageMap(
-        previousAlbums,
-        albumId,
-        selectedPageId,
-        update
-      )
-    )
-  }
   // Выбор страницы
 
   function handleSelectPage(pageId) {
-    setActivePageId(pageId)
+    setSearchParams((previousParams) => {
+      const params = new URLSearchParams(previousParams)
+      params.set('page', pageId)
+      return params
+    }, { replace: true })
   }
 
   // Добавление страницы
 
-  function handleAddPage() {
-    const newPageId = crypto.randomUUID()
-
-    setAlbums((previousAlbums) =>
-      previousAlbums.map((item) => {
-        if (item.id !== albumId) {
-          return item
-        }
-
-        const maxPageNumber = item.pages.reduce(
-          (maxNumber, page) => {
-            const match = page.title.match(/^Страница (\d+)$/)
-
-            const pageNumber = match
-              ? Number(match[1])
-              : 0
-
-            return Math.max(maxNumber, pageNumber)
-          },
-          0
-        )
-
-        const newPage = {
-          id: newPageId,
-          title: `Страница ${maxPageNumber + 1}`
-        }
-
-        return {
-          ...item,
-          pages: [...item.pages, newPage]
-        }
-      })
-    )
-
-    setActivePageId(newPageId)
+  async function handleAddPage() {
+    if (pagesBusy) return
+    setPagesBusy(true)
+    try {
+      const page = await createPage(albumId)
+      setAlbums((previousAlbums) => previousAlbums.map((item) =>
+        item.id === albumId
+          ? { ...item, pages: [...item.pages, page] }
+          : item
+      ))
+      handleSelectPage(page.id)
+    } catch (error) {
+      window.alert(error.message)
+    } finally {
+      setPagesBusy(false)
+    }
   }
 
   // Удаление страницы
-
   async function handleDeletePage(page) {
+    if (pagesBusy) return
     const confirmed = window.confirm(
       `Удалить страницу «${page.title}»?\n\n` +
       'Все воспоминания на этой странице будут удалены. ' +
       'Отменить действие будет невозможно.'
     )
+    if (!confirmed) return
 
-    if (!confirmed) {
-      return
-    }
-
+    setPagesBusy(true)
     try {
-      await deletePostsByPage(page.id)
-
+      await deletePage(albumId, page.id)
+      setAlbums((previousAlbums) => previousAlbums.map((item) =>
+        item.id === albumId
+          ? { ...item, pages: item.pages.filter((current) => current.id !== page.id) }
+          : item
+      ))
+      // Воспоминания и вложения удаляются каскадно на сервере
+      setPostsRevision((value) => value + 1)
     } catch (error) {
-      console.error('Ошибка удаления постов:', error)
-      window.alert('Не удалось удалить страницу')
-      return
-    }
-
-    setAlbums((previousAlbums) =>
-      previousAlbums.map((item) => {
-        if (item.id !== albumId) {
-          return item
-        }
-
-        return {
-          ...item,
-          pages: item.pages.filter(
-            (currentPage) => currentPage.id !== page.id
-          )
-        }
-      })
-    )
-
-    setPostsRevision((previousRevision) => previousRevision + 1)
-
-    if (selectedPageId === page.id) {
-      setActivePageId(null)
+      window.alert(error.message)
+    } finally {
+      setPagesBusy(false)
     }
   }
 
@@ -164,14 +131,7 @@ function Album({ albums, setAlbums }) {
       throw new Error('Страница не выбрана')
     }
 
-    const newPost = {
-      ...post,
-      albumId: albumId,
-      pageId: selectedPageId,
-      createdAt: new Date().toISOString()
-    }
-
-    await savePost(newPost)
+    await createPost(selectedPageId, post)
     
     setPostsRevision(
       (previousRevision) => previousRevision + 1
@@ -200,6 +160,7 @@ function Album({ albums, setAlbums }) {
             onSelectPage={handleSelectPage}
             onAddPage={handleAddPage}
             onDeletePage={handleDeletePage}
+            busy={pagesBusy}
           />
 
         </aside>
@@ -214,8 +175,7 @@ function Album({ albums, setAlbums }) {
                 <>
                   <AlbumMap
                     key={`map-${albumId}-${selectedPageId}`}
-                    mapData={selectedPage?.mapData}
-                    onChange={handleMapChange}
+                    pageId={selectedPageId}
                   />
 
                   <CreatePost

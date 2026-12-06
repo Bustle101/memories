@@ -1,12 +1,13 @@
-import { useState, useEffect} from 'react'
-import {MapContainer, TileLayer, Marker, Popup ,Polyline, CircleMarker, useMapEvents} from 'react-leaflet'
+import { useState, useEffect, useRef } from 'react'
+import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, useMapEvents } from 'react-leaflet'
 
 import L from 'leaflet'
 
 import 'leaflet/dist/leaflet.css'
 import './styles/AlbumMap.css'
 
-import { EMPTY_MAP, addPlace, removePlace, appendRoutePoint} from './mapData'
+import { addPlace, removePlace, appendRoutePoint } from './mapData'
+import { getMap, saveMap } from '../../../../services/mapApi'
 
 // Отображение карты
 
@@ -38,17 +39,101 @@ function MapEvents({ isAdding, onSelectPoint }) {
 }
 
 
-function AlbumMap({ mapData, onChange }) {
-  const data = mapData ?? EMPTY_MAP
+function AlbumMap({ pageId }) {
+  const mapRef = useRef(null)
+  const savingRef = useRef(false)
 
-  const { places, route, view } = data
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+
   const [isAdding, setIsAdding] = useState(false)
   const [point, setPoint] = useState(null)
   const [name, setName] = useState('')
 
+  // Получение карты при открытии страницы
+  useEffect(() => {
+    const controller = new AbortController()
+
+    getMap(pageId, { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) setData(result)
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(error.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [pageId, retry])
+
+  function retryLoading() {
+    setError('')
+    setLoading(true)
+    setRetry((value) => value + 1)
+  }
+
+  // Инициализация карты после загрузки данных
+  if (loading || !data) {
+    return (
+      <section className="album-map" aria-label="Карта посещённых мест">
+        <h2 className="album-map-title">Карта мест</h2>
+        {loading ? (
+          <p role="status">Загрузка карты...</p>
+        ) : (
+          <>
+            <p className="album-map-error" role="alert">{error}</p>
+            <button type="button" className="album-map-button" onClick={retryLoading}>
+              Повторить
+            </button>
+          </>
+        )}
+      </section>
+    )
+  }
+
+  const { places, route, view } = data
+
   const routePlaces = route
     .map((id) => places.find((place) => place.id === id))
     .filter(Boolean)
+
+  // Сохранение только по явному действию пользователя
+  async function handleSave(update) {
+    if (savingRef.current) return false
+
+    const map = mapRef.current
+    if (!map) return false
+
+    savingRef.current = true
+    setSaving(true)
+    setError('')
+
+    try {
+      const center = map.wrapLatLng(map.getCenter())
+      const nextData = {
+        ...update(data),
+        view: {
+          center: [Math.max(-90, Math.min(90, center.lat)), center.lng],
+          zoom: map.getZoom()
+        }
+      }
+
+      const savedMap = await saveMap(pageId, nextData)
+      setData(savedMap)
+      return true
+    } catch (error) {
+      setError(error.message)
+      return false
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }
 
   function cancelAdding() {
     setIsAdding(false)
@@ -56,33 +141,28 @@ function AlbumMap({ mapData, onChange }) {
     setName('')
   }
 
-  function handleAddPlace(event) {
+  async function handleAddPlace(event) {
     event.preventDefault()
 
-    console.log('Нажата кнопка сохранения')
-
-    if (!point || !name.trim()) {
-        console.warn('Не указаны координаты или название')
-        return
-    }
+    if (!point || !name.trim() || savingRef.current) return
 
     const place = {
-        id: crypto.randomUUID(),
-        name: name.trim(),
-        ...point
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      description: '',
+      ...point
     }
 
-    console.log('Новое место:', place)
-
-    onChange((previous) => addPlace(previous, place))
-
-    cancelAdding()
+    if (await handleSave((previous) => addPlace(previous, place))) {
+      cancelAdding()
+    }
   }
 
   function handleDeletePlace(place) {
+    if (savingRef.current) return
     if (!window.confirm(`Удалить место «${place.name}»?`)) return
 
-    onChange((previous) => removePlace(previous, place.id))
+    handleSave((previous) => removePlace(previous, place.id))
   }
 
   return (
@@ -100,6 +180,7 @@ function AlbumMap({ mapData, onChange }) {
           type="button"
           className="album-map-button"
           aria-pressed={isAdding}
+          disabled={saving}
           onClick={() =>
             isAdding ? cancelAdding() : setIsAdding(true)
           }
@@ -109,6 +190,14 @@ function AlbumMap({ mapData, onChange }) {
 
       </div>
 
+      {error && (
+        <p className="album-map-error" role="alert">{error}</p>
+      )}
+
+      {saving && (
+        <p className="album-map-hint" role="status">Сохранение карты...</p>
+      )}
+
       {isAdding && (
         <p className="album-map-hint" role="status">
           Нажмите на карту, чтобы выбрать место.
@@ -116,6 +205,7 @@ function AlbumMap({ mapData, onChange }) {
       )}
 
       <MapContainer
+        ref={mapRef}
         center={view.center}
         zoom={view.zoom}
         minZoom={2}
@@ -133,7 +223,7 @@ function AlbumMap({ mapData, onChange }) {
         />
 
         <MapEvents
-          isAdding={isAdding}
+          isAdding={isAdding && !saving}
           onSelectPoint={setPoint}
         />
 
@@ -175,9 +265,9 @@ function AlbumMap({ mapData, onChange }) {
                 <button
                   type="button"
                   className="album-map-button"
-                  disabled={route.includes(place.id)}
+                  disabled={saving || route.includes(place.id)}
                   onClick={() =>
-                    onChange((previous) =>
+                    handleSave((previous) =>
                       appendRoutePoint(previous, place.id)
                     )
                   }
@@ -190,6 +280,7 @@ function AlbumMap({ mapData, onChange }) {
                 <button
                   type="button"
                   className="album-map-button album-map-button--delete"
+                  disabled={saving}
                   onClick={() => handleDeletePlace(place)}
                 >
                   Удалить место
@@ -226,6 +317,7 @@ function AlbumMap({ mapData, onChange }) {
 
             <input
               value={name}
+              disabled={saving}
               onChange={(event) => setName(event.target.value)}
               maxLength={255}
               placeholder="Например, музей"
@@ -243,13 +335,24 @@ function AlbumMap({ mapData, onChange }) {
           <button
             type="submit"
             className="album-map-button"
-            disabled={!name.trim()}
+            disabled={saving || !name.trim()}
           >
-            Сохранить
+            {saving ? 'Сохранение...' : 'Сохранить'}
           </button>
 
         </form>
       )}
+
+      <div className="album-map-position-actions">
+        <button
+          type="button"
+          className="album-map-button"
+          disabled={saving}
+          onClick={() => handleSave((previous) => previous)}
+        >
+          Сохранить положение карты
+        </button>
+      </div>
 
       <div className="album-map-route">
 
@@ -267,8 +370,9 @@ function AlbumMap({ mapData, onChange }) {
             <button
               type="button"
               className="album-map-button"
+              disabled={saving}
               onClick={() =>
-                onChange((previous) => ({
+                handleSave((previous) => ({
                   ...previous,
                   route: previous.route.slice(0, -1)
                 }))
@@ -280,8 +384,9 @@ function AlbumMap({ mapData, onChange }) {
             <button
               type="button"
               className="album-map-button"
+              disabled={saving}
               onClick={() =>
-                onChange((previous) => ({
+                handleSave((previous) => ({
                   ...previous,
                   route: []
                 }))

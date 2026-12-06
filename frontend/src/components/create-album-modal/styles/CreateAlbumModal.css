@@ -334,3 +334,10 @@
     margin-top: 24px;
   }
 }
+
+.modal-error {
+  color: #b42318;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}

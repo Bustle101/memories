@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-
+import { MONTHS, formatDate } from '../../../../utils/dateUtils'
 import MediaPreview from './components/media-preview/MediaPreview'
 
 import './styles/CreatePost.css'
@@ -8,21 +8,6 @@ import './styles/CreatePost.css'
 
 const MAX_TEXT_LENGTH = 600
 const MAX_ATTACHMENTS = 4
-
-const MONTHS = [
-  'Январь',
-  'Февраль',
-  'Март',
-  'Апрель',
-  'Май',
-  'Июнь',
-  'Июль',
-  'Август',
-  'Сентябрь',
-  'Октябрь',
-  'Ноябрь',
-  'Декабрь'
-]
 
 // Получение текущей даты
 
@@ -42,15 +27,6 @@ function getDaysInMonth(year, month) {
   return new Date(year, month, 0).getDate()
 }
 
-// Форматирование даты
-
-function formatDate(date) {
-  const day = String(date.day).padStart(2, '0')
-  const month = String(date.month).padStart(2, '0')
-
-  return `${day}.${month}.${date.year}`
-}
-
 function CreatePost({ onAddPost, editingPost = null, onCancel }) {
   const isEditing = editingPost !== null
 
@@ -64,14 +40,10 @@ function CreatePost({ onAddPost, editingPost = null, onCancel }) {
   )
 
   const [files, setFiles] = useState(() =>
-    (editingPost?.attachments ?? []).map(
-      (attachment, index) => ({
-        id: attachment.id ??
-          `${editingPost.id}-attachment-${index}`,
-        file: attachment.file ?? attachment,
-        caption: attachment.caption ?? ''
-      })
-    )
+    (editingPost?.attachments ?? []).map((attachment) => ({
+      ...attachment,
+      caption: attachment.caption ?? ''
+    }))
   )
 
   const [date, setDate] = useState(() =>
@@ -84,7 +56,7 @@ function CreatePost({ onAddPost, editingPost = null, onCancel }) {
   const [isSaving, setIsSaving] = useState(false)
   const [message, setMessage] = useState('')
 
-  const currentYear = new Date().getFullYear()
+  const [currentYear] = useState(() => new Date().getFullYear())
   const minYear = currentYear - 100
 
   const daysInMonth = getDaysInMonth(
@@ -155,11 +127,16 @@ function CreatePost({ onAddPost, editingPost = null, onCancel }) {
       return
     }
 
-    const mediaFiles = selectedFiles.filter(
-      (file) =>
-        file.type.startsWith('image/') ||
-        file.type.startsWith('video/')
-    )
+    const allowedTypes = [
+      'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+      'video/mp4', 'video/webm'
+    ]
+
+    const mediaFiles = selectedFiles.filter((file) => {
+      const maxSize = file.type.startsWith('video/') ? 50 : 10
+      return allowedTypes.includes(file.type) &&
+        file.size > 0 && file.size <= maxSize * 1024 * 1024
+    })
 
     const availableSlots =
       MAX_ATTACHMENTS - files.length
@@ -180,7 +157,7 @@ function CreatePost({ onAddPost, editingPost = null, onCancel }) {
     if (mediaFiles.length > availableSlots) {
       setMessage('Можно добавить не более 4 вложений')
     } else if (mediaFiles.length !== selectedFiles.length) {
-      setMessage('Можно добавлять только фото и видео')
+      setMessage('Допустимы JPG, PNG, WEBP, GIF до 10 МБ и MP4, WEBM до 50 МБ')
     } else {
       setMessage('')
     }
@@ -210,7 +187,6 @@ function CreatePost({ onAddPost, editingPost = null, onCancel }) {
 
     const post = {
       ...editingPost,
-      id: editingPost?.id ?? crypto.randomUUID(),
       text: text.trim(),
       date: { ...date },
       attachments: [...files]
@@ -235,7 +211,7 @@ function CreatePost({ onAddPost, editingPost = null, onCancel }) {
       console.error('Ошибка сохранения поста:', error)
 
       setMessage(
-        'Не удалось сохранить воспоминание'
+        error.message || 'Не удалось сохранить воспоминание'
       )
     } finally {
       setIsSaving(false)
@@ -272,7 +248,7 @@ function CreatePost({ onAddPost, editingPost = null, onCancel }) {
           aria-label="Фото или видео"
           ref={fileInputRef}
           type="file"
-          accept="image/*,video/*"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
           multiple
           hidden
           disabled={

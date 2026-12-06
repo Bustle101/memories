@@ -56,6 +56,7 @@ class MediaFile(models.Model):
     )
 
     file_name = models.CharField(max_length=255)
+    caption = models.CharField(max_length=50, blank=True, default='')
     file_path = models.TextField()
 
     media_type = models.CharField(
