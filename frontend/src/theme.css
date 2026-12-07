@@ -1,0 +1,198 @@
+/* Общая палитра интерфейса */
+:root {
+  --ui-background: #f8f9fa;
+  --ui-surface: #ffffff;
+  --ui-control: #e9ebee;
+  --ui-control-hover: #dce0e5;
+  --ui-border: #c7c7c7;
+  --ui-text: #222222;
+  --ui-radius: 12px;
+  --ui-button-radius: 8px;
+}
+
+body {
+  background-color: var(--ui-background);
+  color: var(--ui-text);
+}
+
+/* Шапка */
+.header {
+  background-color: var(--ui-background);
+  padding: 12px 12px 0;
+}
+
+.header-container {
+  background-color: var(--ui-control);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+
+.header-album-year {
+  flex-shrink: 0;
+}
+
+/* Основные контейнеры */
+.albums-year-container,
+.album-sidebar,
+.album-content,
+.album-map,
+.create-post,
+.post-card,
+.profile-container,
+.modal-window,
+.auth-card {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+
+.auth-page {
+  background-color: var(--ui-background);
+}
+
+.album-map-container {
+  border-color: var(--ui-border);
+  border-radius: var(--ui-button-radius);
+  overflow: hidden;
+}
+
+.post-media-container,
+.media-preview-container {
+  border-radius: var(--ui-button-radius);
+  overflow: hidden;
+}
+
+.profile-field,
+.profile-password-form,
+.create-post-attachments,
+.create-post-edit-actions {
+  border-color: var(--ui-border);
+}
+
+/* Поля ввода */
+.search-input,
+.auth-field input,
+.profile-password-field input,
+.album-map-field input {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-button-radius);
+  background-color: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+.auth-field input:focus,
+.profile-password-field input:focus,
+.album-map-field input:focus,
+.search-input:focus {
+  border-color: #9299a3;
+}
+
+.profile-password-field input[aria-invalid='true'] {
+  border-color: #d32f2f;
+}
+
+/* Кнопки */
+.auth-button,
+.albums-create-button,
+.search-semantic-button,
+.profile-button,
+.profile-photo-button,
+.modal-create-button,
+.album-pages-add-button,
+.album-pages-delete-button,
+.album-card-action,
+.create-post-button,
+.create-post-date-done,
+.create-post-save-button,
+.post-card-action,
+.album-map-button {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-button-radius);
+  background-color: var(--ui-control);
+  color: var(--ui-text);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.profile-photo-button {
+  padding: 8px 14px;
+}
+
+.modal-create-button {
+  padding: 10px 24px;
+}
+
+.auth-button:not(:disabled):hover,
+.albums-create-button:not(:disabled):hover,
+.search-semantic-button:not(:disabled):hover,
+.profile-button:not(:disabled):hover,
+.profile-photo-button:not(:disabled):hover,
+.modal-create-button:not(:disabled):hover,
+.album-pages-add-button:not(:disabled):hover,
+.album-pages-delete-button:not(:disabled):hover,
+.album-card-action:not(:disabled):hover,
+.create-post-button:not(:disabled):hover,
+.create-post-date-done:not(:disabled):hover,
+.create-post-save-button:not(:disabled):hover,
+.post-card-action:not(:disabled):hover,
+.album-map-button:not(:disabled):hover {
+  background-color: var(--ui-control-hover);
+  color: var(--ui-text);
+  text-decoration: none;
+}
+
+.album-map-button--delete,
+.album-map-button--delete:not(:disabled):hover {
+  color: #a52222;
+}
+
+.auth-button:disabled,
+.albums-create-button:disabled,
+.search-semantic-button:disabled,
+.profile-button:disabled,
+.profile-photo-button:disabled,
+.modal-create-button:disabled,
+.album-pages-add-button:disabled,
+.album-pages-delete-button:disabled,
+.album-card-action:disabled,
+.create-post-button:disabled,
+.create-post-date-done:disabled,
+.create-post-save-button:disabled,
+.post-card-action:disabled,
+.album-map-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--ui-control);
+  color: #777777;
+  text-decoration: none;
+}
+
+/* Выбранная страница и активный режим поиска */
+.album-pages-row {
+  border-radius: var(--ui-button-radius);
+}
+
+.album-pages-row:hover {
+  background-color: #f0f2f4;
+}
+
+.album-pages-row--active,
+.album-pages-row--active:hover,
+.search-semantic-button[aria-pressed='true'] {
+  background-color: var(--ui-control-hover);
+}
+
+/* Обложки альбомов */
+.album-card-cover {
+  background-color: var(--album-cover-color, var(--ui-control));
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  transition: background-color 0.2s ease;
+}
+
+.album-card-cover:hover {
+  background-color: color-mix(in srgb, var(--album-cover-color, var(--ui-control)) 94%, #222222);
+}
+
+.album-card-link::after {
+  border-radius: var(--ui-radius);
+}
